@@ -36,6 +36,9 @@ android {
     buildFeatures {
         compose = true
     }
+    lint {
+        lintConfig = file("lint.xml")
+    }
     testOptions {
         unitTests {
             isReturnDefaultValues = true

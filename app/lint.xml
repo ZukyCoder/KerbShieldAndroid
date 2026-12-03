@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!--
+      Adaptive icon XML must live in a -v26 folder: AAPT2 drops <adaptive-icon> from any
+      other configuration. Lint's ObsoleteSdkInt check flags the folder because minSdk is 26,
+      but removing the qualifier makes the launcher icon disappear from the APK.
+    -->
+    <issue id="ObsoleteSdkInt">
+        <ignore path="src/main/res/mipmap-anydpi-v26" />
+    </issue>
+</lint>
