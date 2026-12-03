@@ -51,6 +51,7 @@ class RuleSetupScreenTest {
             override suspend fun reconcile(
                 restrictionStart: java.time.Instant?,
                 now: java.time.Instant,
+                rescheduleAll: Boolean,
             ) = Unit
         }
         val repository = com.zukydeveloper.kerbshield.data.ParkingSessionRepository(

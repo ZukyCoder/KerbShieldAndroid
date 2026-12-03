@@ -18,6 +18,9 @@ data class ScheduledAlarm(
 /**
  * Android cannot enumerate pending alarms, so the app keeps a durable ledger to reconcile.
  * Entries whose trigger instant has passed are treated as delivered.
+ *
+ * The ledger records intent, not existence: a reboot or force-stop clears the OS alarms while
+ * these rows survive, so it must never be used as proof that an alarm is still scheduled.
  */
 interface ScheduledAlarmLedger {
     suspend fun load(): List<ScheduledAlarm>

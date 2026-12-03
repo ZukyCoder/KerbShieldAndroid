@@ -32,7 +32,11 @@ class AndroidTestReminders : SessionReminderScheduler {
         cancelCount++
     }
 
-    override suspend fun reconcile(restrictionStart: Instant?, now: Instant) = Unit
+    override suspend fun reconcile(
+        restrictionStart: Instant?,
+        now: Instant,
+        rescheduleAll: Boolean,
+    ) = Unit
 }
 
 class AndroidTestPreferences(initial: PromptFlags = PromptFlags()) : AppPreferences {

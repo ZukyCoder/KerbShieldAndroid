@@ -23,7 +23,20 @@ interface SessionReminderScheduler {
 
     suspend fun cancelSessionNotifications()
 
-    suspend fun reconcile(restrictionStart: Instant?, now: Instant)
+    /**
+     * Restores the reminders for an active session.
+     *
+     * [rescheduleAll] must be `true` whenever the OS may have dropped the alarms behind our
+     * back - reboot, force-stop, wall-clock or timezone change, or an app update. Android cannot
+     * enumerate pending alarms, so the persisted ledger is only evidence of intent, never proof
+     * that an alarm still exists. Re-setting an alarm for the same [android.app.PendingIntent]
+     * replaces it, which makes a forced pass idempotent.
+     */
+    suspend fun reconcile(
+        restrictionStart: Instant?,
+        now: Instant,
+        rescheduleAll: Boolean = false,
+    )
 }
 
 object ReminderIds {

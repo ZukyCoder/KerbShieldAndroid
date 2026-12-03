@@ -32,7 +32,12 @@ class KerbShieldApplication : Application() {
         permissionManager.ensureChannel()
         appScope.launch {
             repository.hydrate()
-            reminders.reconcile(repository.state.value?.restrictionStartDate, Instant.now())
+            // App start may follow a force-stop, which clears alarms but keeps the ledger.
+            reminders.reconcile(
+                repository.state.value?.restrictionStartDate,
+                Instant.now(),
+                rescheduleAll = true,
+            )
         }
     }
 }

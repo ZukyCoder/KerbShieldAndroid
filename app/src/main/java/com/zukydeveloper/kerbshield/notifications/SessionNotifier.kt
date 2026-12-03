@@ -69,7 +69,11 @@ class SessionNotifier @Inject constructor(
         alarmLedger.save(emptyList())
     }
 
-    override suspend fun reconcile(restrictionStart: Instant?, now: Instant) {
+    override suspend fun reconcile(
+        restrictionStart: Instant?,
+        now: Instant,
+        rescheduleAll: Boolean,
+    ) {
         if (restrictionStart == null || !restrictionStart.isAfter(now)) {
             cancelSessionNotifications()
             return
@@ -82,21 +86,29 @@ class SessionNotifier @Inject constructor(
             return
         }
 
+        // The ledger cannot be trusted as proof of existence: the OS clears alarms on reboot or
+        // force-stop while the record survives. Forced passes simply re-set what should exist,
+        // which replaces any live alarm for the same PendingIntent.
         val nowMillis = now.toEpochMilli()
-        val live = alarmLedger.load().filter { it.triggerAtMillis > nowMillis }
-        val pendingIds = live.map { it.id }.toSet()
-        val missing = desired.filter { it.id !in pendingIds }
+        val pendingIds = alarmLedger.load()
+            .filter { it.triggerAtMillis > nowMillis }
+            .map { it.id }
+            .toSet()
 
-        if (missing.isEmpty()) {
-            alarmLedger.save(live.distinctBy { it.id })
-            return
+        val toSchedule = if (rescheduleAll) {
+            desired
+        } else {
+            desired.filter { it.id !in pendingIds }
         }
 
-        Log.i(TAG, "Restoring ${missing.size} session reminder(s)")
-        missing.forEach(alarmScheduler::schedule)
+        if (toSchedule.isNotEmpty()) {
+            Log.i(TAG, "Restoring ${toSchedule.size} session reminder(s)")
+            toSchedule.forEach(alarmScheduler::schedule)
+        }
+
+        // Record exactly what should now be pending so stale or moved triggers are pruned.
         alarmLedger.save(
-            (live + missing.map { ScheduledAlarm(it.id, it.triggerAt.toEpochMilli()) })
-                .distinctBy { it.id },
+            desired.map { ScheduledAlarm(it.id, it.triggerAt.toEpochMilli()) },
         )
     }
 

@@ -44,7 +44,12 @@ class MainActivity : ComponentActivity() {
         // completes so a null snapshot can never cancel a valid session's alarms.
         lifecycleScope.launch {
             val state = repository.state.value ?: return@launch
-            reminders.reconcile(state.restrictionStartDate, Instant.now())
+            // Same process, so alarms set earlier are still live; only fill in gaps.
+            reminders.reconcile(
+                state.restrictionStartDate,
+                Instant.now(),
+                rescheduleAll = false,
+            )
         }
     }
 }

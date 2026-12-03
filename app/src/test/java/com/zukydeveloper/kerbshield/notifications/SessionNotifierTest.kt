@@ -190,13 +190,64 @@ class SessionNotifierTest {
     }
 
     @Test
-    fun `reconciling with both reminders pending adds nothing`() = runTest {
+    fun `reconciling with an intact ledger adds nothing when not forced`() = runTest {
         ledger.alarms = listOf(
             ScheduledAlarm(ReminderIds.EXPIRING, at(8, 5).toEpochMilli()),
             ScheduledAlarm(ReminderIds.EXPIRED, at(8, 15).toEpochMilli()),
         )
 
         notifier.reconcile(at(8, 15), now)
+
+        assertTrue(alarms.scheduled.isEmpty())
+        assertTrue(alarms.cancelled.isEmpty())
+    }
+
+    @Test
+    fun `a forced reconcile reschedules both reminders even when the ledger is intact`() = runTest {
+        // Reboot: the OS cleared the alarms, but the DataStore ledger still lists them.
+        ledger.alarms = listOf(
+            ScheduledAlarm(ReminderIds.EXPIRING, at(8, 5).toEpochMilli()),
+            ScheduledAlarm(ReminderIds.EXPIRED, at(8, 15).toEpochMilli()),
+        )
+
+        notifier.reconcile(at(8, 15), now, rescheduleAll = true)
+
+        assertEquals(
+            listOf(ReminderIds.EXPIRING, ReminderIds.EXPIRED),
+            alarms.scheduled.map { it.id },
+        )
+        assertEquals(at(8, 5), alarms.scheduled[0].triggerAt)
+        assertEquals(at(8, 15), alarms.scheduled[1].triggerAt)
+        assertTrue(alarms.cancelled.isEmpty(), "a forced pass must not cancel live reminders")
+        assertEquals(
+            listOf(
+                ScheduledAlarm(ReminderIds.EXPIRING, at(8, 5).toEpochMilli()),
+                ScheduledAlarm(ReminderIds.EXPIRED, at(8, 15).toEpochMilli()),
+            ),
+            ledger.alarms,
+        )
+    }
+
+    @Test
+    fun `a forced reconcile still schedules only the desired reminders`() = runTest {
+        notifier.reconcile(at(8, 9), now, rescheduleAll = true)
+
+        assertEquals(listOf(ReminderIds.EXPIRED), alarms.scheduled.map { it.id })
+    }
+
+    @Test
+    fun `a forced reconcile with no active session still cancels leftovers`() = runTest {
+        notifier.reconcile(null, now, rescheduleAll = true)
+
+        assertEquals(2, alarms.cancelled.size)
+        assertTrue(alarms.scheduled.isEmpty())
+    }
+
+    @Test
+    fun `a forced reconcile while unauthorized adds nothing`() = runTest {
+        permission.state = NotificationPermissionState.Denied
+
+        notifier.reconcile(at(8, 15), now, rescheduleAll = true)
 
         assertTrue(alarms.scheduled.isEmpty())
         assertTrue(alarms.cancelled.isEmpty())

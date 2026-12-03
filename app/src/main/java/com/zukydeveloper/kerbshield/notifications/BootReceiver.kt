@@ -31,9 +31,12 @@ class BootReceiver : BroadcastReceiver() {
             try {
                 val repository = entryPoint.repository()
                 repository.hydrate()
+                // Reboot, force-stop, wall-clock and timezone changes all clear or invalidate
+                // alarms while the ledger survives, so this pass must reschedule everything.
                 entryPoint.notifier().reconcile(
                     repository.state.value?.restrictionStartDate,
                     Instant.now(),
+                    rescheduleAll = true,
                 )
             } finally {
                 pendingResult.finish()
