@@ -68,10 +68,13 @@ unavailable, so it degrades gracefully if Google restricts the permission.
 | Asset | Location |
 |---|---|
 | App icon 512×512 | `app/src/main/play/icon.png` |
+| Feature graphic 1024×500 | `app/src/main/play/feature-graphic.png` |
+| Phone screenshots (1080×1920, 9:16) | `app/src/main/play/listings/*/images/phoneScreenshots/` |
 | Title, short and full description (en-US, es-ES) | `app/src/main/play/listings/` |
-| Feature graphic 1024×500 | **not produced yet** — add before upload |
-| Phone screenshots (min 2) | **not produced yet** — capture Home (3 states), Rules, Active Session |
 | Tablet screenshots | Not required; tablets are not optimised |
+
+The screenshots were captured on an API 37 emulator at 1080×1920 with the app in its released
+state. Replace them if the UI changes before upload.
 
 ## 6. Upload
 
