@@ -3,13 +3,12 @@ package com.zukydeveloper.kerbshield.notifications
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import com.zukydeveloper.kerbshield.data.ParkingSessionRepository
+import com.zukydeveloper.kerbshield.data.SessionStartup
 import com.zukydeveloper.kerbshield.di.ApplicationScope
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
-import java.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -29,15 +28,9 @@ class BootReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         entryPoint.appScope().launch {
             try {
-                val repository = entryPoint.repository()
-                repository.hydrate()
-                // Reboot, force-stop, wall-clock and timezone changes all clear or invalidate
-                // alarms while the ledger survives, so this pass must reschedule everything.
-                entryPoint.notifier().reconcile(
-                    repository.state.value?.restrictionStartDate,
-                    Instant.now(),
-                    rescheduleAll = true,
-                )
+                // Hydration then a forced reconcile: the OS cleared the alarms, so the ledger
+                // must not be trusted as proof that any reminder is still pending.
+                entryPoint.sessionStartup().run()
             } finally {
                 pendingResult.finish()
             }
@@ -47,9 +40,7 @@ class BootReceiver : BroadcastReceiver() {
     @EntryPoint
     @InstallIn(SingletonComponent::class)
     interface BootEntryPoint {
-        fun repository(): ParkingSessionRepository
-
-        fun notifier(): SessionNotifier
+        fun sessionStartup(): SessionStartup
 
         @ApplicationScope
         fun appScope(): CoroutineScope

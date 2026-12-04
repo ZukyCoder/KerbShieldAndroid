@@ -43,6 +43,7 @@ class RecordingSessionReminders : SessionReminderScheduler {
     var reconciledCount = 0
     var lastTarget: Instant? = null
     var lastForced: Boolean? = null
+    var lastReconciledTarget: Instant? = null
 
     override suspend fun scheduleSessionNotifications(restrictionStart: Instant, now: Instant) {
         scheduleCount++
@@ -60,6 +61,7 @@ class RecordingSessionReminders : SessionReminderScheduler {
     ) {
         reconciledCount++
         lastForced = rescheduleAll
+        lastReconciledTarget = restrictionStart
     }
 }
 

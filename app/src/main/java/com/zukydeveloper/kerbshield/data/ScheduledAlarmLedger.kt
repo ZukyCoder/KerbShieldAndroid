@@ -33,16 +33,16 @@ class DataStoreScheduledAlarmLedger @Inject constructor(
     @ApplicationContext context: Context,
 ) : ScheduledAlarmLedger {
 
-    private val dataStore = context.appDataStore
+    private val dataStore = context.scheduledAlarmsDataStore
     private val json = Json { ignoreUnknownKeys = true }
 
     override suspend fun load(): List<ScheduledAlarm> {
-        val raw = dataStore.data.first()[PreferenceKeys.scheduledAlarms] ?: return emptyList()
+        val raw = dataStore.data.first()[AlarmPreferenceKeys.scheduledAlarms] ?: return emptyList()
         return runCatching { json.decodeFromString<List<ScheduledAlarm>>(raw) }.getOrDefault(emptyList())
     }
 
     override suspend fun save(alarms: List<ScheduledAlarm>) {
         val raw = json.encodeToString(alarms)
-        dataStore.edit { it[PreferenceKeys.scheduledAlarms] = raw }
+        dataStore.edit { it[AlarmPreferenceKeys.scheduledAlarms] = raw }
     }
 }

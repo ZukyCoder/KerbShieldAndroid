@@ -20,7 +20,13 @@ jobs:
       - uses: android-actions/setup-android@v3
 
       - name: Accept Android SDK licenses
-        run: yes | sdkmanager --licenses > /dev/null || true
+        # `yes` exits with SIGPIPE once sdkmanager stops reading, and GitHub's shell runs with
+        # -o pipefail, which would fail the step for that harmless exit. Disable pipefail so the
+        # step's status is sdkmanager's own: licensing failures must fail CI, not be swallowed.
+        shell: bash
+        run: |
+          set +o pipefail
+          yes | sdkmanager --licenses > /dev/null
 
       - name: Build, unit test, and lint
         run: ./gradlew assembleDebug testDebugUnitTest lintDebug --no-daemon

@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?><!--
-   Sample backup rules file; uncomment and customize as necessary.
-   See https://developer.android.com/guide/topics/data/autobackup
-   for details.
-   Note: This file is ignored for devices older than API 31
-   See https://developer.android.com/about/versions/12/backup-restore
+   Backup rules for Android 11 and lower (API < 31).
+
+   Android 12+ uses data_extraction_rules.xml; this file is ignored there.
+
+   The alarm ledger records pending local alarms for this device only. Those alarms never
+   survive a restore to different hardware, so restoring the ledger would describe reminders
+   that do not exist. It is excluded; the parking rule and session are still backed up.
 -->
 <full-backup-content>
-    <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+    <exclude
+        domain="file"
+        path="datastore/scheduled_alarms.preferences_pb" />
 </full-backup-content>

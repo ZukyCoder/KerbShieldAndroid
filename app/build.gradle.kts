@@ -30,8 +30,11 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        // Keep Java and Kotlin bytecode targets aligned with the toolchain below.
+        // AGP 9 derives the Kotlin JVM target from compileOptions, so a mismatch here would
+        // silently make jvmToolchain(17) misleading rather than set the Kotlin target.
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures {
         compose = true
