@@ -17,6 +17,10 @@ Upload keystore material lives outside the repository. Either `keystore.properti
 KERB_KEYSTORE_FILE  KERB_KEYSTORE_PASSWORD  KERB_KEY_ALIAS  KERB_KEY_PASSWORD
 ```
 
+Values in `keystore.properties` are taken literally (UTF-8, no escape processing), so backslashes,
+`=` and non-ASCII characters are safe. Use the environment variables if you prefer not to write
+credentials to disk at all.
+
 Verify the artifact is signed before uploading:
 
 ```bash

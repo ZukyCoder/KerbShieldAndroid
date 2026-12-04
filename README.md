@@ -72,6 +72,13 @@ keyPassword=…
 | `keyAlias` | `KERB_KEY_ALIAS` |
 | `keyPassword` | `KERB_KEY_PASSWORD` |
 
+Values in `keystore.properties` are read **literally**: UTF-8, split on the first `=`, and no
+escape processing. A password containing `\`, `=`, spaces or non-ASCII characters therefore works
+as written, and a Windows path such as `C:\keys\upload.jks` is not mangled. `java.util.Properties`
+is deliberately not used for this file, because it would decode the bytes as ISO-8859-1 and treat
+`\` as an escape. Environment variables are the safest option for unusual characters, and take
+effect only when the corresponding property is absent.
+
 Without these, `assembleRelease` produces an unsigned APK and CI keeps working. Publishing
 artifacts must be built where the secrets are available.
 

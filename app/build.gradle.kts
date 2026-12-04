@@ -1,4 +1,4 @@
-import java.util.Properties
+import java.io.File
 
 plugins {
     alias(libs.plugins.android.application)
@@ -10,14 +10,29 @@ plugins {
 
 // Release signing material is never committed. Provide it through keystore.properties
 // (git-ignored) or the matching environment variables, which CI supplies from secrets.
-val keystoreProperties = Properties().apply {
-    val file = rootProject.file("keystore.properties")
-    if (file.exists()) file.inputStream().use { load(it) }
+//
+// Values are read literally. `java.util.Properties.load` is deliberately NOT used: it decodes
+// bytes as ISO-8859-1 and treats `\` as an escape, so a password with a backslash or an accent
+// becomes a different value, and a Windows path such as C:\keys\upload.jks fails outright with
+// "Malformed \uxxxx encoding". Problems with special characters: prefer the environment
+// variables, which pass values through untouched.
+fun readSigningProperties(file: File): Map<String, String> {
+    if (!file.exists()) return emptyMap()
+    return file.readLines(Charsets.UTF_8)
+        .filter { it.isNotBlank() && !it.trimStart().startsWith("#") }
+        .mapNotNull { line ->
+            // Split on the first '=' only, so passwords may contain '='.
+            val separator = line.indexOf('=')
+            if (separator <= 0) null else line.take(separator).trim() to line.substring(separator + 1)
+        }
+        .toMap()
 }
 
+val keystoreProperties = readSigningProperties(rootProject.file("keystore.properties"))
+
 fun signingValue(property: String, env: String): String? =
-    keystoreProperties.getProperty(property)?.takeIf { it.isNotBlank() }
-        ?: System.getenv(env)?.takeIf { it.isNotBlank() }
+    keystoreProperties[property]?.takeIf { it.isNotBlank() }
+        ?: providers.environmentVariable(env).orNull?.takeIf { it.isNotBlank() }
 
 val releaseStoreFile = signingValue("storeFile", "KERB_KEYSTORE_FILE")
 val releaseStorePassword = signingValue("storePassword", "KERB_KEYSTORE_PASSWORD")

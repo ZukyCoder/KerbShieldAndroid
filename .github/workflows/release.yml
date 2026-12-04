@@ -35,24 +35,25 @@ jobs:
       # Signing material comes from repository secrets and is written to a temporary keystore
       # only for the duration of the job; nothing is committed.
       - name: Provide signing material
-        # Passed through env so passwords containing `$` or quotes reach the file verbatim.
+        # Only the keystore goes to disk. The credentials are passed to Gradle as environment
+        # variables instead of a properties file: writing them with printf and reading them with
+        # Properties.load corrupts values containing backslashes (a Windows path fails with
+        # "Malformed \uxxxx encoding") or non-ASCII characters (ISO-8859-1 mojibake).
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
             echo "::error::ANDROID_KEYSTORE_BASE64 secret is not configured"
             exit 1
           fi
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload-keystore.jks"
-          printf 'storeFile=%s\n' "$RUNNER_TEMP/upload-keystore.jks" > keystore.properties
-          printf 'storePassword=%s\n' "$KEYSTORE_PASSWORD" >> keystore.properties
-          printf 'keyAlias=%s\n' "$KEY_ALIAS" >> keystore.properties
-          printf 'keyPassword=%s\n' "$KEY_PASSWORD" >> keystore.properties
 
-      - name: Verify and build
+      - name: Build, test and package
+        env:
+          KERB_KEYSTORE_FILE: ${{ runner.temp }}/upload-keystore.jks
+          KERB_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KERB_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KERB_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew clean testDebugUnitTest lintDebug bundleRelease assembleRelease --no-daemon
 
       - name: Verify signature
@@ -74,4 +75,4 @@ jobs:
 
       - name: Remove signing material
         if: always()
-        run: rm -f keystore.properties "$RUNNER_TEMP/upload-keystore.jks"
+        run: rm -f "$RUNNER_TEMP/upload-keystore.jks"
