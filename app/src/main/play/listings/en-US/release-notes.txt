@@ -1,0 +1,5 @@
+First release.
+- Check whether you can park right now
+- Overnight and same-day restriction windows
+- Live countdown and two local reminders
+- English and Spanish

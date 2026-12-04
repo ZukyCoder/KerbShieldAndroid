@@ -23,7 +23,13 @@ jobs:
           packages: 'platform-tools'
 
       - name: Accept Android SDK licenses
-        run: yes | sdkmanager --licenses > /dev/null || true
+        # `yes` exits with SIGPIPE once sdkmanager stops reading, and GitHub's shell runs with
+        # -o pipefail, which would turn that harmless exit into a failure. Disabling pipefail
+        # leaves the step status equal to sdkmanager's own, so real licensing errors fail CI.
+        shell: bash
+        run: |
+          set +o pipefail
+          yes | sdkmanager --licenses > /dev/null
 
       - name: Build, unit test, and lint
         run: ./gradlew assembleDebug testDebugUnitTest lintDebug --no-daemon

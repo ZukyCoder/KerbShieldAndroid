@@ -1,0 +1,24 @@
+Kerb Shield answers one question: can I park here right now?
+
+Enter the days and times shown on the parking sign once, and Kerb Shield tells you whether parking
+is allowed at this moment. When it is, start a session and get two reminders: one 10 minutes before
+the restriction starts and one when it begins.
+
+FEATURES
+
+- Clear three-state answer: you can park, do not park, or check the signs
+- Supports overnight restrictions that cross midnight
+- Live countdown to the next restriction
+- Two local reminders per session
+- Works completely offline: no account, no network, no tracking
+- English and Spanish
+
+HOW IT WORKS
+
+1. Open Check Rules and select the days from the sign.
+2. Set the restricted time window, for example 09:00 to 17:00.
+3. Tap Start Parking while parking is allowed.
+4. Keep the app installed so reminders can be delivered.
+
+Kerb Shield helps you interpret parking restrictions. Physical road signage and local regulations
+always take precedence over the app. Always read the sign.
