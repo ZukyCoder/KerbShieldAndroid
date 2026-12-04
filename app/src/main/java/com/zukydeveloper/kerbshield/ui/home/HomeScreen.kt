@@ -45,9 +45,8 @@ fun HomeScreen(
     LaunchedEffect(Unit) {
         viewModel.runRefreshLoop()
     }
-    LaunchedEffect(Unit) {
-        viewModel.onResume()
-    }
+    // LifecycleEventEffect also fires for the initial resume, so one handler covers both
+    // entering the screen and returning to the app.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         scope.launch { viewModel.onResume() }
     }

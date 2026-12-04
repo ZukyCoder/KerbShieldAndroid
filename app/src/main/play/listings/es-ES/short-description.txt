@@ -1,0 +1,1 @@
+Comprueba si puedes estacionar ahora y recibe avisos antes de la restricción.

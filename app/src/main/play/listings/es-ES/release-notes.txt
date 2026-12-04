@@ -1,0 +1,5 @@
+Primera versión.
+- Comprueba si puedes estacionar ahora
+- Restricciones nocturnas y del mismo día
+- Cuenta atrás en directo y dos recordatorios locales
+- Español e inglés
