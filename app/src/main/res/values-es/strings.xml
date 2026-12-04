@@ -1,0 +1,65 @@
+<resources>
+    <string name="app_name">Kerb Shield</string>
+
+    <string name="home_title">¿Puedo estacionar aquí?</string>
+
+    <string name="status_can_park">Puedes estacionar</string>
+    <string name="status_check_signs">Comprueba las señales</string>
+    <string name="status_do_not_park">No estacionar</string>
+
+    <string name="button_check_rules">Comprobar normas</string>
+    <string name="button_resume">Reanudar sesión</string>
+    <string name="button_start">Comenzar sesión</string>
+    <string name="button_clear_rule">Borrar regla</string>
+    <string name="button_cancel">Cancelar</string>
+    <string name="button_dismiss">Ahora no</string>
+    <string name="button_done">Hecho</string>
+    <string name="button_enable">Activar notificaciones</string>
+    <string name="button_ok">Aceptar</string>
+    <string name="button_open_settings">Abrir Ajustes</string>
+    <string name="navigate_back">Atrás</string>
+
+    <string name="alert_title_notifications_off">Las notificaciones están desactivadas</string>
+    <string name="alert_message">Activa las notificaciones en Ajustes para recibir recordatorios.</string>
+    <string name="alert_title_no_restrictions">No has introducido restricciones</string>
+    <string name="alert_message_no_restrictions">No hay una próxima restricción para la cuenta atrás. Revisa las horas y los días seleccionados.</string>
+
+    <string name="permission_title">Evita multas de estacionamiento</string>
+    <string name="permission_message">Recibe notificaciones antes de que termine tu sesión.</string>
+    <string name="permission_title_enabled">Notificaciones activadas</string>
+    <string name="permission_message_enabled">Recibirás un recordatorio antes de que empiece la restricción.</string>
+
+    <string name="active_session_title">Sesión activa</string>
+    <string name="active_session_subtitle">Tiempo restante antes de la restricción</string>
+    <string name="active_session_started_label">Iniciada</string>
+    <string name="active_session_notifications_label">Recordatorios</string>
+    <string name="active_session_notifications_on">Activados</string>
+    <string name="active_session_notifications_off">Desactivados</string>
+    <string name="active_session_notifications_hint">Activa las notificaciones en Ajustes para recibir recordatorios.</string>
+    <string name="active_session_cancel_button">Cancelar sesión</string>
+
+    <string name="rule_setup_title">Normas de estacionamiento</string>
+    <string name="rule_setup_section_days">Días</string>
+    <string name="rule_setup_section_times">Horario restringido</string>
+    <string name="rule_setup_from">Desde</string>
+    <string name="rule_setup_to">Hasta</string>
+    <string name="rule_setup_review_button">Comprobar estacionamiento</string>
+    <string name="rule_setup_error_no_days">Selecciona al menos un día.</string>
+    <string name="rule_setup_error_same_time">Las horas de inicio y fin deben ser diferentes.</string>
+
+    <string name="weekday_sunday">Domingo</string>
+    <string name="weekday_monday">Lunes</string>
+    <string name="weekday_tuesday">Martes</string>
+    <string name="weekday_wednesday">Miércoles</string>
+    <string name="weekday_thursday">Jueves</string>
+    <string name="weekday_friday">Viernes</string>
+    <string name="weekday_saturday">Sábado</string>
+
+    <string name="notification_title_expiring">Sesión a punto de caducar</string>
+    <string name="notification_body_expiring">Te quedan 10 minutos</string>
+    <string name="notification_title_expired">Sesión caducada</string>
+    <string name="notification_body_expired">Mueve tu vehículo</string>
+
+    <string name="notification_channel_name">Recordatorios de estacionamiento</string>
+    <string name="notification_channel_description">Recordatorios de tu sesión de estacionamiento activa</string>
+</resources>
