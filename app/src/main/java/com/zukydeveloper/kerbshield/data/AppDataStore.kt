@@ -27,3 +27,11 @@ internal object PreferenceKeys {
 internal object AlarmPreferenceKeys {
     val scheduledAlarms = stringPreferencesKey("scheduledAlarms")
 }
+
+internal object LegacyPreferenceKeys {
+    /**
+     * Written by app versions that kept the alarm ledger in the session store. Purged at startup
+     * so upgraded installs stop carrying device-scoped ledger rows into backups.
+     */
+    val scheduledAlarms = stringPreferencesKey("scheduledAlarms")
+}

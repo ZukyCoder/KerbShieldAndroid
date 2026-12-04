@@ -37,7 +37,9 @@ class InMemoryParkingSessionStore(
     }
 }
 
-class RecordingSessionReminders : SessionReminderScheduler {
+class RecordingSessionReminders(
+    private val events: MutableList<String>? = null,
+) : SessionReminderScheduler {
     var scheduleCount = 0
     var cancelCount = 0
     var reconciledCount = 0
@@ -62,6 +64,7 @@ class RecordingSessionReminders : SessionReminderScheduler {
         reconciledCount++
         lastForced = rescheduleAll
         lastReconciledTarget = restrictionStart
+        events?.add("reconcile")
     }
 }
 
@@ -84,15 +87,24 @@ class RecordingAlarmScheduler : AlarmScheduler {
     }
 }
 
-class InMemoryAlarmLedger : ScheduledAlarmLedger {
+class InMemoryAlarmLedger(
+    private val events: MutableList<String>? = null,
+) : ScheduledAlarmLedger {
     var alarms: List<ScheduledAlarm> = emptyList()
     var saveCount = 0
+    var purgeCount = 0
 
     override suspend fun load(): List<ScheduledAlarm> = alarms
 
     override suspend fun save(alarms: List<ScheduledAlarm>) {
         saveCount++
+        events?.add("save")
         this.alarms = alarms
+    }
+
+    override suspend fun purgeLegacy() {
+        purgeCount++
+        events?.add("purge")
     }
 }
 

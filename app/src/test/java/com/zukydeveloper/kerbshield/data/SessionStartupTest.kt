@@ -1,5 +1,6 @@
 package com.zukydeveloper.kerbshield.data
 
+import com.zukydeveloper.kerbshield.InMemoryAlarmLedger
 import com.zukydeveloper.kerbshield.InMemoryParkingSessionStore
 import com.zukydeveloper.kerbshield.MutableClock
 import com.zukydeveloper.kerbshield.RecordingSessionReminders
@@ -23,6 +24,8 @@ class SessionStartupTest {
     private val monday0800 = LocalDateTime.of(2026, 12, 7, 8, 0).atZone(zone).toInstant()
 
     private lateinit var store: InMemoryParkingSessionStore
+    private lateinit var ledger: InMemoryAlarmLedger
+    private lateinit var events: MutableList<String>
     private lateinit var reminders: RecordingSessionReminders
     private lateinit var repository: ParkingSessionRepository
     private lateinit var startup: SessionStartup
@@ -39,7 +42,9 @@ class SessionStartupTest {
     @BeforeEach
     fun setUp() {
         store = InMemoryParkingSessionStore()
-        reminders = RecordingSessionReminders()
+        events = mutableListOf()
+        ledger = InMemoryAlarmLedger(events)
+        reminders = RecordingSessionReminders(events)
         val clock = MutableClock(monday0800, zone)
         repository = ParkingSessionRepository(
             engine = RuleEngine(zone),
@@ -47,7 +52,7 @@ class SessionStartupTest {
             notifier = reminders,
             clock = clock,
         )
-        startup = SessionStartup(repository, reminders, clock)
+        startup = SessionStartup(repository, reminders, ledger, clock)
     }
 
     @Test
@@ -77,6 +82,20 @@ class SessionStartupTest {
         startup.run()
 
         assertEquals(true, reminders.lastForced)
+    }
+
+    @Test
+    fun `startup purges the legacy ledger before reconciling`() = runTest {
+        store.snapshot = ParkingSessionSnapshot(
+            rule = weekdayRule(),
+            restrictionStartDate = at(7, 9, 0),
+            sessionStartDate = at(7, 8, 0),
+        )
+
+        startup.run()
+
+        assertEquals(1, ledger.purgeCount)
+        assertEquals(listOf("purge", "reconcile"), events)
     }
 
     @Test
