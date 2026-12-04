@@ -9,6 +9,11 @@ build/
 # Local SDK configuration
 local.properties
 
+# Release signing material (never commit)
+keystore.properties
+*.jks
+*.keystore
+
 # Android Studio / IntelliJ
 .idea/
 *.iml
