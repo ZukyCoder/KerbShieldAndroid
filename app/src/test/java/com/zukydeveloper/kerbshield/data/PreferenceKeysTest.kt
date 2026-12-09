@@ -45,6 +45,17 @@ class PreferenceKeysTest {
     }
 
     @Test
+    fun `legacy purge targets the same key older versions wrote`() {
+        // Older releases stored the ledger under "scheduledAlarms" in the session store. The
+        // purge must look for exactly that name, or upgraded installs keep carrying it in backup.
+        assertEquals("scheduledAlarms", LegacyPreferenceKeys.scheduledAlarms.name)
+        assertEquals(
+            AlarmPreferenceKeys.scheduledAlarms.name,
+            LegacyPreferenceKeys.scheduledAlarms.name,
+        )
+    }
+
+    @Test
     fun `prompt flags default to false`() {
         val flags = PromptFlags()
         assertFalse(flags.didAsk)

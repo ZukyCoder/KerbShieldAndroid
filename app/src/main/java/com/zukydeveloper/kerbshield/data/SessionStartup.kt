@@ -17,10 +17,14 @@ import javax.inject.Singleton
 class SessionStartup @Inject constructor(
     private val repository: ParkingSessionRepository,
     private val reminders: SessionReminderScheduler,
+    private val ledger: ScheduledAlarmLedger,
     private val clock: Clock,
 ) {
     suspend fun run() {
         repository.hydrate()
+        // Drop ledger rows left in the session store by older versions; that file is backed up
+        // and the rows describe alarms that do not exist on the restoring device.
+        ledger.purgeLegacy()
         reminders.reconcile(
             restrictionStart = repository.state.value?.restrictionStartDate,
             now = clock.instant(),

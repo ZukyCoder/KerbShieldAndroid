@@ -26,6 +26,15 @@ interface ScheduledAlarmLedger {
     suspend fun load(): List<ScheduledAlarm>
 
     suspend fun save(alarms: List<ScheduledAlarm>)
+
+    /**
+     * Deletes ledger rows written by app versions that kept them in the session store.
+     *
+     * Nothing is lost: the ledger only records intent, and reconciliation recomputes the desired
+     * reminders from the session's countdown target. Removing the rows matters because the
+     * session store is backed up, while this device-scoped ledger deliberately is not.
+     */
+    suspend fun purgeLegacy()
 }
 
 @Singleton
@@ -33,6 +42,7 @@ class DataStoreScheduledAlarmLedger @Inject constructor(
     @ApplicationContext context: Context,
 ) : ScheduledAlarmLedger {
 
+    private val appContext = context
     private val dataStore = context.scheduledAlarmsDataStore
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -44,5 +54,15 @@ class DataStoreScheduledAlarmLedger @Inject constructor(
     override suspend fun save(alarms: List<ScheduledAlarm>) {
         val raw = json.encodeToString(alarms)
         dataStore.edit { it[AlarmPreferenceKeys.scheduledAlarms] = raw }
+    }
+
+    override suspend fun purgeLegacy() {
+        // No-op when the transform leaves the preferences unchanged, so this is cheap to run on
+        // every launch even though only upgraded installs have anything to delete.
+        appContext.appDataStore.edit { preferences ->
+            if (preferences.contains(LegacyPreferenceKeys.scheduledAlarms)) {
+                preferences.remove(LegacyPreferenceKeys.scheduledAlarms)
+            }
+        }
     }
 }
