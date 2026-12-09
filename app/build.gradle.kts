@@ -12,9 +12,9 @@ plugins {
 // (git-ignored) or the matching environment variables, which CI supplies from secrets.
 //
 // Values are read literally. `java.util.Properties.load` is deliberately NOT used: it decodes
-// bytes as ISO-8859-1 and treats `\` as an escape, so a password with a backslash or an accent
-// becomes a different value, and a Windows path such as C:\keys\upload.jks fails outright with
-// "Malformed \uxxxx encoding". Problems with special characters: prefer the environment
+// bytes as ISO-8859-1 and treats `\\` as an escape, so a password with a backslash or an accent
+// becomes a different value, and a Windows path such as C:\\keys\\upload.jks fails outright with
+// "Malformed \\uxxxx encoding". Problems with special characters: prefer the environment
 // variables, which pass values through untouched.
 fun readSigningProperties(file: File): Map<String, String> {
     if (!file.exists()) return emptyMap()
@@ -55,8 +55,9 @@ android {
         applicationId = "com.zukydeveloper.kerbshield"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        // CI supplies explicit values for every release. Defaults keep local development builds reproducible.
+        versionCode = providers.gradleProperty("appVersionCode").map { value -> value.toInt() }.getOrElse(1)
+        versionName = providers.gradleProperty("appVersionName").getOrElse("1.0")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
