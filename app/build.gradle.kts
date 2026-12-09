@@ -56,7 +56,7 @@ android {
         minSdk = 26
         targetSdk = 37
         // CI supplies explicit values for every release. Defaults keep local development builds reproducible.
-        versionCode = providers.gradleProperty("appVersionCode").map(String::toInt).getOrElse(1)
+        versionCode = providers.gradleProperty("appVersionCode").map { value -> value.toInt() }.getOrElse(1)
         versionName = providers.gradleProperty("appVersionName").getOrElse("1.0")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
