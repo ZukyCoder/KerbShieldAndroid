@@ -4,11 +4,19 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: 'Version name to build (informational)'
-        required: false
+        description: 'Version name to build, for example 1.1.0'
+        required: true
+        type: string
+      version_code:
+        description: 'Positive Play version code; must be greater than every version already uploaded'
+        required: true
+        type: string
   push:
     tags:
       - 'v*'
+
+permissions:
+  contents: read
 
 jobs:
   bundle:
@@ -24,7 +32,7 @@ jobs:
 
       - uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools'
+          packages: 'platform-tools,build-tools;37.0.0'
 
       - name: Accept Android SDK licenses
         shell: bash
@@ -32,21 +40,96 @@ jobs:
           set +o pipefail
           yes | sdkmanager --licenses > /dev/null
 
-      # Signing material comes from repository secrets and is written to a temporary keystore
-      # only for the duration of the job; nothing is committed.
-      - name: Provide signing material
-        # Only the keystore goes to disk. The credentials are passed to Gradle as environment
-        # variables instead of a properties file: writing them with printf and reading them with
-        # Properties.load corrupts values containing backslashes (a Windows path fails with
-        # "Malformed \uxxxx encoding") or non-ASCII characters (ISO-8859-1 mojibake).
+      - name: Resolve release version
+        id: version
         env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_VERSION_NAME: ${{ inputs.version_name }}
+          INPUT_VERSION_CODE: ${{ inputs.version_code }}
+          TAG_VERSION_CODE: ${{ vars.ANDROID_VERSION_CODE }}
+          REF_NAME: ${{ github.ref_name }}
+        shell: bash
         run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::error::ANDROID_KEYSTORE_BASE64 secret is not configured"
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            version_name="$INPUT_VERSION_NAME"
+            version_code="$INPUT_VERSION_CODE"
+          else
+            version_name="${REF_NAME#v}"
+            version_code="$TAG_VERSION_CODE"
+          fi
+
+          if [[ ! "$version_name" =~ ^[0-9A-Za-z][0-9A-Za-z.+_-]*$ ]]; then
+            echo "::error::Invalid version name: use letters, numbers, dots, plus, underscores or hyphens."
             exit 1
           fi
+          if [[ ! "$version_code" =~ ^[1-9][0-9]*$ ]] || (( version_code > 2100000000 )); then
+            echo "::error::Version code must be a positive integer no greater than 2100000000. For tag releases, set the ANDROID_VERSION_CODE repository variable."
+            exit 1
+          fi
+
+          echo "name=$version_name" >> "$GITHUB_OUTPUT"
+          echo "code=$version_code" >> "$GITHUB_OUTPUT"
+          echo "Building version $version_name ($version_code)"
+
+      - name: Validate Google Play listing assets
+        shell: bash
+        run: |
+          python3 <<'PY'
+          from pathlib import Path
+          import struct
+          import sys
+
+          root = Path("app/src/main/play")
+
+          def dimensions(path: Path) -> tuple[int, int]:
+              data = path.read_bytes()
+              if len(data) < 24 or data[:8] != b"\\x89PNG\\r\\n\\x1a\\n" or data[12:16] != b"IHDR":
+                  raise ValueError(f"{path}: expected a valid PNG")
+              return struct.unpack(">II", data[16:24])
+
+          def require_size(path: Path, expected: tuple[int, int]) -> None:
+              actual = dimensions(path)
+              if actual != expected:
+                  raise ValueError(f"{path}: expected {expected[0]}x{expected[1]}, got {actual[0]}x{actual[1]}")
+
+          try:
+              require_size(root / "icon.png", (512, 512))
+              require_size(root / "feature-graphic.png", (1024, 500))
+
+              for locale in ("en-US", "es-ES"):
+                  directory = root / "listings" / locale / "images" / "phoneScreenshots"
+                  screenshots = sorted(p for p in directory.iterdir() if p.is_file())
+                  if not 2 <= len(screenshots) <= 8:
+                      raise ValueError(f"{directory}: expected 2–8 phone screenshots, found {len(screenshots)}")
+                  for screenshot in screenshots:
+                      if screenshot.suffix.lower() != ".png":
+                          raise ValueError(f"{screenshot}: only PNG screenshots are currently supported by this validator")
+                      require_size(screenshot, (1080, 1920))
+          except (OSError, ValueError, struct.error) as error:
+              print(f"::error::{error}")
+              sys.exit(1)
+
+          print("Google Play icon, feature graphic and phone screenshots are valid.")
+          PY
+
+      # Only the keystore is written to disk. Credentials are passed directly to Gradle as
+      # environment variables so backslashes and non-ASCII characters remain unchanged.
+      - name: Provide signing material
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Required signing secret is missing: $name"
+              exit 1
+            fi
+          done
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload-keystore.jks"
+          test -s "$RUNNER_TEMP/upload-keystore.jks"
 
       - name: Build, test and package
         env:
@@ -54,9 +137,39 @@ jobs:
           KERB_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KERB_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KERB_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: ./gradlew clean testDebugUnitTest lintDebug bundleRelease assembleRelease --no-daemon
+          APP_VERSION_NAME: ${{ steps.version.outputs.name }}
+          APP_VERSION_CODE: ${{ steps.version.outputs.code }}
+        run: ./gradlew clean testDebugUnitTest lintDebug bundleRelease assembleRelease --no-daemon -PappVersionName="$APP_VERSION_NAME" -PappVersionCode="$APP_VERSION_CODE"
 
-      - name: Verify signature
+      - name: Verify AAB signature and upload certificate
+        env:
+          EXPECTED_UPLOAD_CERT_SHA256: ${{ secrets.ANDROID_UPLOAD_CERT_SHA256 }}
+        shell: bash
+        run: |
+          AAB="app/build/outputs/bundle/release/app-release.aab"
+          test -s "$AAB"
+
+          # Verify the JAR signature structure and then compare the actual signer certificate.
+          jarsigner -verify -verbose -certs "$AAB"
+          keytool -printcert -jarfile "$AAB" > "$RUNNER_TEMP/aab-signer.txt"
+
+          actual="$(awk -F': ' '/SHA256:/{print $2; exit}' "$RUNNER_TEMP/aab-signer.txt" | tr -d '[:space:]:' | tr '[:lower:]' '[:upper:]')"
+          expected="$(printf '%s' "$EXPECTED_UPLOAD_CERT_SHA256" | tr -d '[:space:]:' | tr '[:lower:]' '[:upper:]')"
+
+          if [[ ! "$expected" =~ ^[A-F0-9]{64}$ ]]; then
+            echo "::error::Set ANDROID_UPLOAD_CERT_SHA256 to the expected  SHA-256 fingerprint of the Play upload certificate."
+            exit 1
+          fi
+          if [[ -z "$actual" || "$actual" != "$expected" ]]; then
+            echo "::error::AAB signer certificate does not match ANDROID_UPLOAD_CERT_SHA256."
+            echo "Expected: $expected"
+            echo "Actual:   ${actual:-not found}"
+            exit 1
+          fi
+
+          echo "AAB signature is valid and matches the configured upload certificate."
+
+      - name: Verify APK signature
         run: |
           APKSIGNER="$ANDROID_HOME/build-tools/37.0.0/apksigner"
           "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk
@@ -75,4 +188,4 @@ jobs:
 
       - name: Remove signing material
         if: always()
-        run: rm -f "$RUNNER_TEMP/upload-keystore.jks"
+        run: rm -f "$RUNNER_TEMP/upload-keystore.jks" "$RUNNER_TEMP/aab-signer.txt"
