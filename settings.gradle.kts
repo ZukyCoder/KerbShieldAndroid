@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Kerb Shield"
+rootProject.name = "Kerb Shield Android"
 include(":app")
  
