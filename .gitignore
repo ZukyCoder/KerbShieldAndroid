@@ -1,7 +1,11 @@
 # Gradle
 .gradle/
 build/
+.idea/
+.DS_Store
+local.properties
 !gradle/wrapper/gradle-wrapper.jar
+KerbShield-daily-report-*.md
 
 # Kotlin
 .kotlin/
