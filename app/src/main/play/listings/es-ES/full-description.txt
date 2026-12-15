@@ -1,0 +1,24 @@
+Kerb Shield responde a una sola pregunta: ¿puedo estacionar aquí ahora?
+
+Introduce una vez los días y el horario que aparecen en la señal de estacionamiento y Kerb Shield
+te dirá si puedes estacionar en este momento. Cuando puedas, inicia una sesión y recibirás dos
+recordatorios: uno 10 minutos antes de que empiece la restricción y otro cuando comienza.
+
+CARACTERÍSTICAS
+
+- Respuesta clara con tres estados: puedes estacionar, no estacionar o comprueba las señales
+- Admite restricciones nocturnas que cruzan la medianoche
+- Cuenta atrás en directo hasta la próxima restricción
+- Dos recordatorios locales por sesión
+- Funciona totalmente sin conexión: sin cuenta, sin red y sin seguimiento
+- Español e inglés
+
+CÓMO FUNCIONA
+
+1. Abre Comprobar normas y selecciona los días de la señal.
+2. Indica el horario restringido, por ejemplo de 09:00 a 17:00.
+3. Pulsa Comenzar sesión mientras puedas estacionar.
+4. Mantén la aplicación instalada para recibir los recordatorios.
+
+Kerb Shield te ayuda a interpretar las restricciones de estacionamiento. La señalización física y la
+normativa local siempre prevalecen sobre la aplicación. Lee siempre la señal.

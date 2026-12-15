@@ -1,3 +1,65 @@
 <resources>
     <string name="app_name">Kerb Shield</string>
+
+    <string name="home_title">Can I park here?</string>
+
+    <string name="status_can_park">You can park</string>
+    <string name="status_check_signs">Check the signs</string>
+    <string name="status_do_not_park">Do not park</string>
+
+    <string name="button_check_rules">Check Rules</string>
+    <string name="button_resume">Resume Session</string>
+    <string name="button_start">Start Parking</string>
+    <string name="button_clear_rule">Clear Rule</string>
+    <string name="button_cancel">Cancel</string>
+    <string name="button_dismiss">Not now</string>
+    <string name="button_done">Done</string>
+    <string name="button_enable">Enable Notifications</string>
+    <string name="button_ok">OK</string>
+    <string name="button_open_settings">Open Settings</string>
+    <string name="navigate_back">Back</string>
+
+    <string name="alert_title_notifications_off">Notifications are off</string>
+    <string name="alert_message">Enable notifications in Settings to get parking reminders.</string>
+    <string name="alert_title_no_restrictions">No upcoming restriction</string>
+    <string name="alert_message_no_restrictions">There isn’t a future restriction start time to count down to. Check your rule times and selected days.</string>
+
+    <string name="permission_title">Avoid Parking Fines</string>
+    <string name="permission_message">Get notified before your parking expires or restrictions start.</string>
+    <string name="permission_title_enabled">Notifications are on</string>
+    <string name="permission_message_enabled">You’ll get a reminder before the restriction starts.</string>
+
+    <string name="active_session_title">Parking Active</string>
+    <string name="active_session_subtitle">Time remaining before restriction</string>
+    <string name="active_session_started_label">Started</string>
+    <string name="active_session_notifications_label">Reminders</string>
+    <string name="active_session_notifications_on">On</string>
+    <string name="active_session_notifications_off">Off</string>
+    <string name="active_session_notifications_hint">Enable notifications in Settings to get reminders.</string>
+    <string name="active_session_cancel_button">Cancel Session</string>
+
+    <string name="rule_setup_title">Parking Rules</string>
+    <string name="rule_setup_section_days">Days</string>
+    <string name="rule_setup_section_times">Restricted Time</string>
+    <string name="rule_setup_from">From</string>
+    <string name="rule_setup_to">To</string>
+    <string name="rule_setup_review_button">Check parking</string>
+    <string name="rule_setup_error_no_days">Select at least one day.</string>
+    <string name="rule_setup_error_same_time">The start and end time must be different.</string>
+
+    <string name="weekday_sunday">Sunday</string>
+    <string name="weekday_monday">Monday</string>
+    <string name="weekday_tuesday">Tuesday</string>
+    <string name="weekday_wednesday">Wednesday</string>
+    <string name="weekday_thursday">Thursday</string>
+    <string name="weekday_friday">Friday</string>
+    <string name="weekday_saturday">Saturday</string>
+
+    <string name="notification_title_expiring">Parking expiring</string>
+    <string name="notification_body_expiring">10 minutes left</string>
+    <string name="notification_title_expired">Parking expired</string>
+    <string name="notification_body_expired">Move your car</string>
+
+    <string name="notification_channel_name">Parking reminders</string>
+    <string name="notification_channel_description">Reminders for your active parking session</string>
 </resources>

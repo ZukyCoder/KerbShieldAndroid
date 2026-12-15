@@ -1,6 +1,31 @@
-.gradle/
+# Gradle
 build/
 .idea/
 .DS_Store
 local.properties
+!gradle/wrapper/gradle-wrapper.jar
 KerbShield-daily-report-*.md
+# Kotlin
+.kotlin/
+
+# Local SDK configuration
+local.properties
+
+# Release signing material (never commit)
+keystore.properties
+*.jks
+*.keystore
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+
+# Android build artifacts
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.hprof
+
+# OS metadata
